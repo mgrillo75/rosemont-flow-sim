@@ -385,26 +385,126 @@ input[type="range"] {
   overflow: hidden;
 }
 
-.pipeline {
+/* ── Pipe assembly ──────────────────────────────────── */
+
+.pipe-wrap {
   position: absolute;
-  inset: 63% 6% auto;
-  height: 1rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(93, 122, 145, 0.5), rgba(149, 183, 209, 0.85), rgba(93, 122, 145, 0.5));
-  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.4);
+  left: 4%;
+  right: 4%;
+  top: 63%;
+  transform: translateY(-50%);
+  z-index: 1;
 }
 
-.pipeline-flow {
-  position: absolute;
-  inset: 63% 6% auto;
-  height: 1rem;
-  border-radius: 999px;
-  background:
-    linear-gradient(90deg, rgba(120, 223, 201, 0), rgba(120, 223, 201, 0.9), rgba(120, 223, 201, 0));
-  opacity: var(--flow-opacity);
-  filter: blur(1px);
-  animation: flow-sweep 2.4s linear infinite;
+/* Outer metallic shell — multi-stop gradient mimics cylindrical shading */
+.pipe-body {
+  position: relative;
+  height: 3.6rem;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #c8e0f3 0%,
+    #88b8d8 5%,
+    #4c84ae 18%,
+    #1e5479 38%,
+    #0d3456 52%,
+    #1b4f75 68%,
+    #0c2e4b 84%,
+    #061727 100%
+  );
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.7),
+    0 3px 8px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(220, 242, 255, 0.6),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6);
 }
+
+/* Interior fluid tunnel */
+.pipe-interior {
+  position: absolute;
+  top: 26%;
+  bottom: 28%;
+  left: 0;
+  right: 0;
+  background: rgba(5, 18, 30, 0.94);
+  overflow: hidden;
+}
+
+/* Flowing liquid — animated diagonal streaks */
+.pipe-fluid {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -68deg,
+    transparent            0px,
+    transparent            5px,
+    rgba(55, 180, 160, 0.16) 5px,
+    rgba(88, 215, 195, 0.45) 9px,
+    rgba(55, 180, 160, 0.16) 13px,
+    transparent            13px,
+    transparent            26px
+  );
+  background-size: 88px 100%;
+  animation: fluid-rush 1.5s linear infinite;
+  opacity: var(--flow-opacity);
+}
+
+/* Slow luminance wave that drifts across the fluid */
+.pipe-fluid-glint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(120, 223, 201, 0)    0%,
+    rgba(120, 223, 201, 0.18) 30%,
+    rgba(160, 240, 220, 0.42) 50%,
+    rgba(120, 223, 201, 0.18) 70%,
+    rgba(120, 223, 201, 0)    100%
+  );
+  animation: fluid-glint 3.4s ease-in-out infinite;
+  opacity: var(--flow-opacity);
+}
+
+/* Top highlight stripe — simulates specular reflection on curved surface */
+.pipe-sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20%;
+  background: linear-gradient(
+    180deg,
+    rgba(218, 242, 255, 0.42) 0%,
+    rgba(190, 225, 250, 0.18) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Teal ambient glow leaking from underneath when fluid flows */
+.pipe-glow {
+  position: absolute;
+  bottom: -1rem;
+  left: 10%;
+  right: 10%;
+  height: 1.8rem;
+  background: radial-gradient(ellipse at center, rgba(78, 198, 178, 0.32) 0%, transparent 70%);
+  opacity: var(--flow-opacity);
+  filter: blur(5px);
+}
+
+@keyframes fluid-rush {
+  from { background-position: 0 0; }
+  to   { background-position: 88px 0; }
+}
+
+@keyframes fluid-glint {
+  0%, 100% { transform: translateX(-65%); opacity: calc(var(--flow-opacity) * 0.5); }
+  50%       { transform: translateX(65%);  opacity: var(--flow-opacity); }
+}
+
+/* ── Flow meter ─────────────────────────────────────── */
 
 .device-shell {
   position: absolute;
@@ -412,6 +512,7 @@ input[type="range"] {
   top: 46%;
   width: min(21rem, 52%);
   transform: translate(-50%, -50%);
+  z-index: 3;
 }
 
 .device-image {
@@ -425,39 +526,191 @@ input[type="range"] {
   filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.32));
 }
 
+/* ── Gate valve indicators ──────────────────────────── */
+/*
+  Layout within the 9.7rem container (centered at pipe level = 63%):
+  ─ sv-wheel  : top 0      → 0.85rem
+  ─ sv-stem   : top 0.85   → 2.35rem  (1.5rem tall)
+  ─ sv-body   : top 2.35   → 7.35rem  (5rem tall, center at 4.85rem ≈ container center)
+  ─ sv-label  : top 7.85rem
+  Container height 9.7rem → translateY(-50%) = −4.85rem
+  sv-body center = 2.35 + 2.5 = 4.85rem = container center → aligns with pipe at 63%
+*/
+
 .scene-valve {
   position: absolute;
-  top: 53%;
-  width: 5.6rem;
-  padding: 0.65rem 0.5rem;
-  border-radius: 999px;
-  text-align: center;
-  background: rgba(7, 21, 31, 0.92);
-  border: 1px solid rgba(154, 189, 221, 0.18);
+  top: 63%;
   transform: translateY(-50%);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  z-index: 4;
+  width: 5.5rem;
+  height: 9.7rem;
 }
 
-.scene-valve::after {
+.scene-valve.downstream { left: 1%; }
+.scene-valve.upstream   { right: 1%; }
+
+/* ── Handwheel ── */
+.sv-wheel {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3.2rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #daa844 0%, #9e6c18 50%, #643e06 100%);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.65),
+    inset 0 1.5px 0 rgba(255, 228, 148, 0.65),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.sv-wheel::before {
   content: "";
-  display: block;
-  width: 1.2rem;
-  height: 1.2rem;
-  margin: 0.4rem auto 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 0.8rem;
+  height: 0.8rem;
   border-radius: 50%;
-  background: rgba(154, 189, 221, 0.24);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+  background: radial-gradient(circle, #f5cc6a 0%, #8a5210 100%);
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.5);
 }
 
-.scene-valve.closed::after {
-  background: rgba(120, 223, 201, 0.92);
-  box-shadow: 0 0 8px rgba(120, 223, 201, 0.5);
+.sv-wheel::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: rgba(255, 205, 100, 0.35);
 }
 
-.scene-valve.downstream { left: 4%; }
-.scene-valve.upstream   { right: 4%; }
+/* ── Stem ── */
+.sv-stem {
+  position: absolute;
+  top: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0.55rem;
+  height: 1.5rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+    rgba(210, 190, 150, 0.3) 0%,
+    #8e7650 25%,
+    #4e4028 75%,
+    rgba(0,0,0,0.4) 100%
+  );
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Valve body — large circle, extends visibly above & below pipe ── */
+.sv-body {
+  position: absolute;
+  top: 2.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 28%,
+    #d4e8f6 0%,
+    #90bcd6 15%,
+    #5494b8 32%,
+    #2c6890 52%,
+    #143e60 70%,
+    #0a2035 88%,
+    #040e1c 100%
+  );
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.78),
+    0 0 0 2.5px rgba(170, 215, 245, 0.6),
+    0 0 0 5px rgba(100, 158, 200, 0.18),
+    inset 0 2px 0 rgba(240, 252, 255, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Inner ring detail */
+.sv-body::before {
+  content: "";
+  position: absolute;
+  top: 18%;
+  left: 18%;
+  right: 18%;
+  bottom: 18%;
+  border-radius: 50%;
+  border: 1px solid rgba(175, 218, 248, 0.22);
+  background: radial-gradient(circle at 38% 32%, rgba(190, 228, 255, 0.09) 0%, transparent 60%);
+}
+
+/* Bore hole (dark pipe channel through valve) */
+.sv-body::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2rem;
+  height: 1.6rem;
+  transform: translate(-50%, -50%);
+  background: rgba(3, 12, 22, 0.97);
+  border-radius: 5px;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 1);
+}
+
+/* Flow-state indicator disc in the bore */
+.sv-port {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1.4rem;
+  height: 1.1rem;
+  border-radius: 3px;
+  background: rgba(50, 90, 120, 0.55);
+  border: 1px solid rgba(120, 170, 210, 0.4);
+  z-index: 1;
+  transition: background 300ms ease, box-shadow 300ms ease;
+}
+
+/* Closed — teal glow in bore */
+.scene-valve.closed .sv-port {
+  background: linear-gradient(180deg, rgba(165, 248, 228, 1) 0%, rgba(50, 185, 158, 0.9) 100%);
+  box-shadow: 0 0 20px rgba(120, 223, 201, 0.9), 0 0 8px rgba(120, 223, 201, 1);
+}
+
+/* Closed — wheel turns red (valve locked shut) */
+.scene-valve.closed .sv-wheel {
+  background: linear-gradient(180deg, #ee6a45 0%, #b02e14 50%, #721808 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), 0 0 16px rgba(238, 100, 60, 0.5);
+}
+
+/* Closed — stem changes too */
+.scene-valve.closed .sv-stem {
+  background: linear-gradient(90deg,
+    rgba(230, 120, 70, 0.3) 0%,
+    #b85828 25%,
+    #782c0e 75%,
+    rgba(0,0,0,0.4) 100%
+  );
+}
+
+/* ── Label ── */
+.sv-label {
+  position: absolute;
+  top: 7.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--steel-bright);
+  white-space: nowrap;
+}
 
 .meter-grid {
   display: grid;
@@ -706,11 +959,6 @@ button:active {
   transform: translateY(1px);
 }
 
-@keyframes flow-sweep {
-  0%   { transform: translateX(-22%); }
-  100% { transform: translateX(22%); }
-}
-
 @keyframes alert-pulse {
   0%, 100% { transform: scale(1); }
   50%       { transform: scale(1.16); }
@@ -772,8 +1020,19 @@ button:active {
   }
 
   .scene-valve {
-    width: 4.8rem;
-    font-size: 0.68rem;
+    width: 4rem;
+  }
+
+  .sv-body {
+    width: 2.8rem;
+  }
+
+  .sv-wheel {
+    width: 2rem;
+  }
+
+  .sv-label {
+    font-size: 0.6rem;
   }
 
   .process-scene {

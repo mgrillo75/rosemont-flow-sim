@@ -102,19 +102,41 @@
         </div>
 
         <div class="process-scene">
-          <div class="pipeline"></div>
-          <div id="scene-flow" class="pipeline-flow"></div>
-
-          <div id="scene-downstream" class="scene-valve downstream">
-            <span>Downstream</span>
+          <!-- Pipe assembly -->
+          <div class="pipe-wrap">
+            <div class="pipe-body">
+              <div class="pipe-interior">
+                <div id="scene-flow" class="pipe-fluid"></div>
+                <div class="pipe-fluid-glint"></div>
+              </div>
+              <div class="pipe-sheen"></div>
+            </div>
+            <div class="pipe-glow"></div>
           </div>
 
+          <!-- Downstream valve -->
+          <div id="scene-downstream" class="scene-valve downstream">
+            <div class="sv-wheel"></div>
+            <div class="sv-stem"></div>
+            <div class="sv-body">
+              <div class="sv-port"></div>
+            </div>
+            <span class="sv-label">Downstream</span>
+          </div>
+
+          <!-- Flow meter -->
           <div class="device-shell">
             <img src="/device-image" alt="Flow meter" class="device-image flow-meter-image">
           </div>
 
+          <!-- Upstream valve -->
           <div id="scene-upstream" class="scene-valve upstream">
-            <span>Upstream</span>
+            <div class="sv-wheel"></div>
+            <div class="sv-stem"></div>
+            <div class="sv-body">
+              <div class="sv-port"></div>
+            </div>
+            <span class="sv-label">Upstream</span>
           </div>
         </div>
 
