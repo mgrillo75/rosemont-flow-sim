@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rosemount Zero Calibration Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body>
+    <div class="background-orbit orbit-a"></div>
+    <div class="background-orbit orbit-b"></div>
+    <div class="background-grid"></div>
+
+    <header class="page-header">
+      <div class="branding-lockup">
+        <img src="/brand-logo" alt="VoltaGrid" class="brand-logo">
+      </div>
+      <div class="header-status">
+        <div class="status-card">
+          <span class="status-label">Stage</span>
+          <strong id="stage-pill">Preparation</strong>
+        </div>
+        <div class="status-card">
+          <span class="status-label">Interface</span>
+          <strong id="interface-pill">Display</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls-panel">
+        <div class="panel-heading">
+          <h2>Operator Controls</h2>
+          <p>Adjust the simulated field conditions before attempting Smart Zero or auto zero.</p>
+        </div>
+
+        <div class="control-group">
+          <label for="control-interface">Operator interface</label>
+          <select id="control-interface">
+            <option value="Display">Display</option>
+            <option value="ProLink III">ProLink III</option>
+            <option value="Field Communicator">Field Communicator</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="warmup-slider">Warm-up time</label>
+            <strong id="warmup-value">12.0 min</strong>
+          </div>
+          <input id="warmup-slider" type="range" min="0" max="45" step="0.5">
+          <button id="add-five-minutes" class="secondary-action" type="button">Add 5 Minutes</button>
+        </div>
+
+        <div class="valve-actions">
+          <button id="toggle-downstream" class="valve-toggle" type="button">
+            <span>Downstream Valve</span>
+            <strong id="downstream-state">Open</strong>
+          </button>
+          <button id="toggle-upstream" class="valve-toggle" type="button">
+            <span>Upstream Valve</span>
+            <strong id="upstream-state">Open</strong>
+          </button>
+        </div>
+
+        <div class="toggle-grid">
+          <label class="toggle-card">
+            <input id="sensor-filled-toggle" type="checkbox">
+            <span>Sensor filled</span>
+          </label>
+          <label class="toggle-card">
+            <input id="bypass-toggle" type="checkbox">
+            <span>Regulator bypass</span>
+          </label>
+          <label class="toggle-card alert">
+            <input id="high-alert-toggle" type="checkbox">
+            <span>High-severity alert</span>
+          </label>
+          <label class="toggle-card caution">
+            <input id="low-alert-toggle" type="checkbox">
+            <span>Low-severity alert</span>
+          </label>
+        </div>
+
+        <div class="action-grid">
+          <button id="run-smart-zero" class="primary-action" type="button">Run Smart Zero Verification</button>
+          <button id="start-zero" class="primary-action emphasized" type="button">Start Zero Calibration</button>
+          <button id="restore-previous" class="secondary-action" type="button">Restore Previous Zero</button>
+          <button id="restore-factory" class="secondary-action" type="button">Restore Factory Zero</button>
+          <button id="reset-sim" class="ghost-action" type="button">Reset Scenario</button>
+        </div>
+      </section>
+
+      <section class="panel visual-panel">
+        <div class="panel-heading">
+          <h2>Meter Visual</h2>
+          <p>The supplied flow-meter SVG is used as the live operator visual.</p>
+        </div>
+
+        <div class="process-scene">
+          <div class="pipeline"></div>
+          <div id="scene-flow" class="pipeline-flow"></div>
+
+          <div id="scene-downstream" class="scene-valve downstream">
+            <span>Downstream</span>
+          </div>
+
+          <div class="device-shell">
+            <img src="/device-image" alt="Flow meter" class="device-image flow-meter-image">
+          </div>
+
+          <div id="scene-upstream" class="scene-valve upstream">
+            <span>Upstream</span>
+          </div>
+        </div>
+
+        <div class="meter-grid">
+          <article class="metric-card wide">
+            <span class="metric-label">Procedure Guidance</span>
+            <strong id="guidance-text">Close the downstream isolation valve first.</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Live Zero</span>
+            <strong id="live-zero-value">+0.0000</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Drive Gain</span>
+            <strong id="drive-gain-value">0.0%</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Density</span>
+            <strong id="density-value">0.00 kg/m3</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Temperature</span>
+            <strong id="temperature-value">0.0 F</strong>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Pressure</span>
+            <strong id="pressure-value">0 psi</strong>
+          </article>
+        </div>
+
+        <div class="path-strip">
+          <div>
+            <span class="path-label">Zero path</span>
+            <p id="zero-path">Menu &gt; Service Tools &gt; Verification &amp; Calibration &gt; Meter Zero &gt; Zero Calibration</p>
+          </div>
+          <div>
+            <span class="path-label">Restore previous</span>
+            <p id="restore-previous-path">Service Tools &gt; Meter Zero &gt; Restore Zero &gt; Restore Previous Zero</p>
+          </div>
+          <div>
+            <span class="path-label">Restore factory</span>
+            <p id="restore-factory-path">Service Tools &gt; Meter Zero &gt; Restore Zero &gt; Restore Factory Zero</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel diagnostics-panel">
+        <div class="panel-heading">
+          <h2>Environment</h2>
+          <p>Noise, vibration, and leakage directly affect whether the zero run will pass.</p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="zero-time-slider">Zero time</label>
+            <strong id="zero-time-value">20 s</strong>
+          </div>
+          <input id="zero-time-slider" type="range" min="5" max="40" step="1">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="ambient-slider">Ambient temperature</label>
+            <strong id="ambient-value">73.0 F</strong>
+          </div>
+          <input id="ambient-slider" type="range" min="45" max="120" step="1">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="vibration-slider">Vibration</label>
+            <strong id="vibration-value">18%</strong>
+          </div>
+          <input id="vibration-slider" type="range" min="0" max="100" step="1">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="emi-slider">EMI / electrical noise</label>
+            <strong id="emi-value">10%</strong>
+          </div>
+          <input id="emi-slider" type="range" min="0" max="100" step="1">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="drift-slider">Temperature drift</label>
+            <strong id="drift-value">12%</strong>
+          </div>
+          <input id="drift-slider" type="range" min="0" max="100" step="1">
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <label for="leak-slider">Valve leakage</label>
+            <strong id="leak-value">4%</strong>
+          </div>
+          <input id="leak-slider" type="range" min="0" max="100" step="1">
+        </div>
+
+        <div class="stability-block">
+          <div class="dial-shell">
+            <div id="stability-dial" class="stability-dial">
+              <span class="dial-caption">Stability</span>
+              <strong id="stability-value">0</strong>
+            </div>
+          </div>
+          <div class="status-stack">
+            <div class="status-banner">
+              <span>Calibration status</span>
+              <strong id="calibration-status">idle</strong>
+            </div>
+            <div class="status-banner">
+              <span>Smart Zero</span>
+              <strong id="verification-status">pending</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-shell">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <p id="calibration-message" class="message-box">
+          Complete Smart Zero Verification before auto zero.
+        </p>
+      </section>
+
+      <section class="panel checklist-panel">
+        <div class="panel-heading">
+          <h2>Procedure Checklist</h2>
+          <p>Directly mapped from the supplied zero-calibration SOP.</p>
+        </div>
+        <ul id="checklist-items" class="checklist"></ul>
+      </section>
+
+      <section class="panel trends-panel">
+        <div class="panel-heading">
+          <h2>Live Trends</h2>
+          <p>Polling from the Python simulator to show flow, live zero, and drive gain movement.</p>
+        </div>
+        <div class="trend-grid">
+          <article class="trend-card">
+            <span>Displayed Mass Flow</span>
+            <canvas id="flow-chart" width="420" height="150"></canvas>
+          </article>
+          <article class="trend-card">
+            <span>Field Verification Zero</span>
+            <canvas id="zero-chart" width="420" height="150"></canvas>
+          </article>
+          <article class="trend-card">
+            <span>Drive Gain</span>
+            <canvas id="drive-chart" width="420" height="150"></canvas>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="panel-heading">
+          <h2>Event Log</h2>
+          <p>Operator actions and simulator outcomes are recorded here.</p>
+        </div>
+        <ul id="event-log" class="event-log"></ul>
+      </section>
+    </main>
+  </body>
+</html>
